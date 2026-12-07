@@ -8,11 +8,11 @@
 SHELL=/bin/bash
 
 CC       = mpicc
-OPTIMIZE = -O3 -Wall -finline-functions -fcommon -ffast-math -std=c11
+OPTIMIZE = -O3 -march=native -mtune=native -Wall -finline-functions -fcommon -std=c11
 #OPTIMIZE += -DDebug
 
 # include spectro-astrometry analysis
-# OPTIMIZE += -DSpecAstro
+#OPTIMIZE += -DSpecAstro
 
 # get GIT description
 GITCHECK := $(shell git 2>/dev/null)
@@ -31,7 +31,7 @@ endif
 PKGCONF = 
 ifneq ($(shell which pkgconf),)
   PKGCONF = pkgconf 
-else ifneq ((shell which pkg-config),)
+else ifneq ($(shell which pkg-config),)
   PKGCONF = pkg-config
 else 
   $(error "pkgconf is not installed on the system.")
@@ -55,7 +55,7 @@ endif
 SYSTEM="Linux+MKL"
 
 ifeq ($(SYSTEM), "Linux")
-NCORE      :=$(grep -c ^processor /proc/cpuinfo)
+NCORE      :=$(shell grep -c ^processor /proc/cpuinfo)
 GSL_INCL    = $(shell $(PKGCONF) --cflags gsl) 
 GSL_LIBS    = $(shell $(PKGCONF) --libs gsl) 
 LAPACK_INCL = -I/usr/include/lapacke
