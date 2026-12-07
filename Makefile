@@ -57,7 +57,7 @@ SYSTEM="Linux+MKL"
 ifeq ($(SYSTEM), "Linux")
 NCORE      :=$(shell grep -c ^processor /proc/cpuinfo)
 GSL_INCL    = $(shell $(PKGCONF) --cflags gsl) 
-GSL_LIBS    = $(shell $(PKGCONF) --libs gsl) 
+GSL_LIBS    = $(filter-out -lgslcblas, $(shell $(PKGCONF) --libs gsl))
 LAPACK_INCL = -I/usr/include/lapacke
 LAPACK_LIBS = -L/usr/lib64 -llapacke -llapack -lblas
 DNEST_INCL  = -I /home/liyropt/Projects/GIT/CDNest/
@@ -111,6 +111,9 @@ ifdef MKL_AVAILABLE
 LAPACK_INCL = -I$(MKL_INCLUDE)
 LAPACK_LIBS = -L$(MKL_LIB) -lmkl_intel_ilp64 -lmkl_intel_thread -lmkl_core \
           -liomp5 -lpthread -lm -ldl
+
+# remove cblas interface from gsl
+GSL_LIBS    = $(filter-out -lgslcblas, $(shell $(PKGCONF) --libs gsl))
 else
 LAPACK_INCL = -I/sharefs/mbh/user/liyanrong/soft/lapack/include
 LAPACK_LIBS = -L/sharefs/mbh/user/liyanrong/soft/lapack/lib -llapacke -llapack -lblas -lgfortran
@@ -146,8 +149,8 @@ INCL     = Makefile $(SRC)/allvars.h $(SRC)/proto.h $(SRC)/dnest_con.h   \
            $(SRC)/sa_gravity.h  $(SRC)/mygetopt.h
 
 OPTIONS  = $(OPTIMIZE)
-CFLAGS   = $(OPTIONS) $(GSL_INCL) $(LAPACK_INCL) $(MPICHINCL) $(DNEST_INCL) $(FFTW_INCL)
-LIBS     = $(GSL_LIBS) $(LAPACK_LIBS) $(MPICHLIB) $(DNEST_LIBS) $(FFTW_LIBS)
+CFLAGS   = $(OPTIONS) $(LAPACK_INCL) $(MPICHINCL) $(DNEST_INCL) $(FFTW_INCL) $(GSL_INCL)
+LIBS     = $(LAPACK_LIBS) $(MPICHLIB) $(DNEST_LIBS) $(FFTW_LIBS) $(GSL_LIBS)
 
 $(EXEC):$(OBJS)
 	$(CC) $(OBJS) $(LIBS) -o $@
